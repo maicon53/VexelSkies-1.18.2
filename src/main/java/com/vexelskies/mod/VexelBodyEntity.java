@@ -103,5 +103,38 @@ public class VexelBodyEntity extends Entity {
 
     public static void criarBlocoUnico(Level level, BlockPos pos) {
         BlockState st = level.getBlockState(pos);
-        if (st.isAir() || st.getDestroySpeed(level, pos)  getAddEntityPacket() { return NetworkHooks.getEntitySpawningPacket(this); }
+        if (st.isAir() || !(st.getDestroySpeed(level, pos) >= 0)) return;
+        VexelBodyEntity ent = new VexelBodyEntity(VexelSkiesMod.VEXEL_BODY.get(), level);
+        ent.setPos(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+        ent.blocosLocais.add(new BlocoLocal(0, 0, 0, st));
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+        ent.iniciarMotor(pos.getY());
+        level.addFreshEntity(ent);
+    }
+    public static void criarEsferaMadeira(Level level, BlockPos pos) {
+        VexelBodyEntity ent = new VexelBodyEntity(VexelSkiesMod.VEXEL_BODY.get(), level);
+        ent.entityData.set(TIPO_CORPO, 1);
+        ent.setPos(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+        ent.blocosLocais.add(new BlocoLocal(0, 0, 0, Blocks.OAK_PLANKS.defaultBlockState()));
+        ent.iniciarMotor(pos.getY());
+        level.addFreshEntity(ent);
+    }
+    @Override protected void readAdditionalSaveData(CompoundTag tag) {
+        ListTag list = tag.getList("Blocos", 10); blocosLocais.clear();
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag bt = list.getCompound(i);
+            blocosLocais.add(new BlocoLocal(bt.getInt("dx"), bt.getInt("dy"), bt.getInt("dz"), NbtUtils.readBlockState(bt.getCompound("st"))));
+        }
+        iniciarMotor(getY() - 0.5);
+    }
+    @Override protected void addAdditionalSaveData(CompoundTag tag) {
+        ListTag list = new ListTag();
+        for (BlocoLocal b : blocosLocais) {
+            CompoundTag bt = new CompoundTag();
+            bt.putInt("dx", b.dx); bt.putInt("dy", b.dy); bt.putInt("dz", b.dz); bt.put("st", NbtUtils.writeBlockState(b.state));
+            list.add(bt);
+        }
+        tag.put("Blocos", list);
+    }
+    @Override public Packet<?> getAddEntityPacket() { return NetworkHooks.getEntitySpawningPacket(this); }
 }
