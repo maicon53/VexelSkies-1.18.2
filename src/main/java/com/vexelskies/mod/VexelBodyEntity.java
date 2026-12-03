@@ -1,18 +1,12 @@
 package com.vexelskies.mod;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.*;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.network.syncher.*;
+import net.minecraft.sounds.*;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,29 +29,17 @@ public class VexelBodyEntity extends Entity {
     private DroidPhysX.CorpoRigido corpoFisico;
     private double pisoAtualY = 0;
 
-    public VexelBodyEntity(EntityType<?> type, Level level) {
-        super(type, level);
-        this.blocksBuilding = true;
-    }
-
-    @Override
-    protected void defineSynchedData() {
-        this.entityData.define(ROT_Z, 0.0f);
-        this.entityData.define(TIPO_CORPO, 0);
-    }
-
+    public VexelBodyEntity(EntityType<?> type, Level level) { super(type, level); this.blocksBuilding = true; }
+    @Override protected void defineSynchedData() { this.entityData.define(ROT_Z, 0.0f); this.entityData.define(TIPO_CORPO, 0); }
     public float getRotZ() { return this.entityData.get(ROT_Z); }
     public int getTipoCorpo() { return this.entityData.get(TIPO_CORPO); }
     public int getQuantidadeBlocos() { return blocosLocais.size(); }
     public List<BlocoLocal> getBlocosLocais() { return blocosLocais; }
-
     private void iniciarMotor(double basePisoY) {
         this.pisoAtualY = basePisoY;
         this.motorLocal = new DroidPhysX();
         this.corpoFisico = new DroidPhysX.CorpoRigido("CorpoMC", getX(), getY() - basePisoY, getZ(), 1.0, 1.0, 1.0, 0.16, 0.72, false);
-        for (BlocoLocal b : blocosLocais) {
-            corpoFisico.addBloco(b.dx, b.dy, b.dz, 1.8, 10);
-        }
+        for (BlocoLocal b : blocosLocais) corpoFisico.addBloco(b.dx, b.dy, b.dz, 1.8, 10);
         motorLocal.addCorpo(corpoFisico);
     }
 
@@ -80,8 +62,7 @@ public class VexelBodyEntity extends Entity {
         }
     }
 
-    @Override
-    public boolean isPickable() { return true; }
+    @Override public boolean isPickable() { return true; }
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
@@ -92,14 +73,11 @@ public class VexelBodyEntity extends Entity {
                 return true;
             } else if (corpoFisico != null && source.getEntity() != null) {
                 Vec3 dir = source.getEntity().getLookAngle();
-                corpoFisico.vel.x += dir.x * 6.5;
-                corpoFisico.vel.y += 3.0;
-                corpoFisico.velAng.z += (dir.x >= 0 ? -3.0 : 3.0);
+                corpoFisico.vel.x += dir.x * 6.5; corpoFisico.vel.y += 3.0; corpoFisico.velAng.z += (dir.x >= 0 ? -3.0 : 3.0);
             }
         }
         return true;
     }
-
     public void desmontarParaMundo() {
         if (level.isClientSide) return;
         BlockPos base = blockPosition();
