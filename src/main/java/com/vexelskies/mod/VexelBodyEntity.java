@@ -50,6 +50,7 @@ public class VexelBodyEntity extends Entity {
     public int getTipoCorpo() { return this.entityData.get(TIPO_CORPO); }
     public int getQuantidadeBlocos() { return blocosLocais.size(); }
     public List<BlocoLocal> getBlocosLocais() { return blocosLocais; }
+
     private void iniciarMotor(double basePisoY) {
         this.pisoAtualY = basePisoY;
         this.motorLocal = new DroidPhysX();
