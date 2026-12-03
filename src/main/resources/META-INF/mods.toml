@@ -2,10 +2,10 @@ modLoader="javafml"
 loaderVersion="[40,)"
 license="MIT"
 [[mods]]
+logoFile="logo.png"
 modId="vexelskies"
 version="1.0.0"
 displayName="Vexel Skies"
-logoFile="logo.png"
 description="Fisica rigida SAT + Ship Assembler powered by DroidPhysX"
 [[dependencies.vexelskies]]
 modId="forge"
