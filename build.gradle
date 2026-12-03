@@ -20,9 +20,7 @@ minecraft {
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.18.2-40.2.21'
-    compileOnly files('libs/DroidPhysX.jar')
 }
 
 jar {
-    from zipTree('libs/DroidPhysX.jar')
 }
