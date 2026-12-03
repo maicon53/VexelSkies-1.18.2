@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[40,)"
+license="MIT"
+[[mods]]
+modId="vexelskies"
+version="1.0.0"
+displayName="Vexel Skies"
+description="Fisica rigida SAT + Ship Assembler powered by DroidPhysX"
+[[dependencies.vexelskies]]
+modId="forge"
+mandatory=true
+versionRange="[40.2.0,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.vexelskies]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.18.2,1.19)"
+ordering="NONE"
+side="BOTH"
