@@ -85,7 +85,7 @@ public class VexelBodyEntity extends Entity {
         this.pisoAtualY = basePisoY; this.motorLocal = new DroidPhysX();
         this.corpoFisico = new DroidPhysX.CorpoRigido("CorpoMC", getX(), getY() - basePisoY, getZ(), 1.0, 1.0, 1.0, 0.16, 0.25, false);
         for (BlocoLocal b : blocosLocais) corpoFisico.addBloco(b.dx, b.dy, b.dz, 1.8, 10);
-        motorLocal.addCorpo(corpoFisico); lerDoShipyard(); atualizarCaixa();
+        motorLocal.addCorpo(corpoFisico); if (corpoFisico != null) corpoFisico.addBloco(nx, ny, nz, 1.8, 10); lerDoShipyard(); atualizarCaixa();
     }
     @Override public void tick() {
         super.tick();
@@ -119,14 +119,22 @@ public class VexelBodyEntity extends Entity {
                 BlockPos novoOff = new BlockPos(nx, ny, nz);
                 offsetsYard.add(novoOff);
                 if (!yardOrigin.equals(BlockPos.ZERO)) level.setBlock(yardOrigin.offset(novoOff), blockItem.getBlock().defaultBlockState(), 3);
-                lerDoShipyard(); atualizarCaixa();
+                if (corpoFisico != null) corpoFisico.addBloco(nx, ny, nz, 1.8, 10); lerDoShipyard(); atualizarCaixa();
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         return InteractionResult.PASS;
     }
     @Override public boolean hurt(DamageSource source, float amount) {
-        if (!level.isClientSide) { desmontarParaMundo(); } return true;
+        if (!level.isClientSide) {
+            level.playSound(null, blockPosition(), SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
+            if (source.getEntity() instanceof Player pl && !pl.getAbilities().instabuild)
+                for (BlocoLocal b : blocosLocais) Block.dropResources(b.state, level, blockPosition());
+            if (level instanceof ServerLevel sl && !yardOrigin.equals(BlockPos.ZERO))
+                for (BlockPos off : offsetsYard) sl.setBlock(yardOrigin.offset(off), Blocks.AIR.defaultBlockState(), 3);
+            this.discard();
+        }
+        return true;
     }
     public void desmontarParaMundo() {
         if (level.isClientSide) return;
