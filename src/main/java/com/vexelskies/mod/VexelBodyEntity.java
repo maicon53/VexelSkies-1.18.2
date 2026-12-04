@@ -95,7 +95,7 @@ public class VexelBodyEntity extends Entity {
             if (!level.isClientSide) {
                 Direction dir = Direction.orderedByNearest(player)[0].getOpposite();
                 int nx = dir.getStepX(), ny = dir.getStepY(), nz = dir.getStepZ();
-                while (blocosLocais.stream().anyMatch(b -> b.dx == nx && b.dy == ny && b.dz == nz)) { nx += dir.getStepX(); ny += dir.getStepY(); nz += dir.getStepZ(); }
+                for (int k = 0; k != blocosLocais.size(); k++) { BlocoLocal b = blocosLocais.get(k); if (b.dx == nx && b.dy == ny && b.dz == nz) { nx += dir.getStepX(); ny += dir.getStepY(); nz += dir.getStepZ(); k = -1; } }
                 blocosLocais.add(new BlocoLocal(nx, ny, nz, blockItem.getBlock().defaultBlockState()));
                 if (corpoFisico != null) corpoFisico.addBloco(nx, ny, nz, 1.8, 10);
                 if (!player.getAbilities().instabuild) stack.shrink(1);
