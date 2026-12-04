@@ -90,7 +90,8 @@ public class VexelBodyEntity extends Entity {
     @Override public void tick() {
         super.tick();
         if (!level.isClientSide && motorLocal != null && corpoFisico != null) {
-            double minY = 0; for (BlocoLocal b : blocosLocais) if (b.dy  lista) {
+            double minY = 0;
+            for (BlocoLocal b : blocosLocais) if (b.dy != 0 && b.dy - minY  lista) {
         VexelBodyEntity ent = new VexelBodyEntity(VexelSkiesMod.VEXEL_BODY.get(), level); ent.setPos(origem.getX() + 0.5, origem.getY() + 0.5, origem.getZ() + 0.5);
         if (level instanceof ServerLevel sl) {
             ent.yardOrigin = VexelShipyard.alocarLote(sl);
