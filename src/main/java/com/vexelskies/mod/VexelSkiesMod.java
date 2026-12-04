@@ -54,7 +54,6 @@ public class VexelSkiesMod {
                     BlockPos bp = new BlockPos(x, y, z);
                     if (!lv.getBlockState(bp).isAir() && !VexelBodyEntity.ehBlocoProibido(lv.getBlockState(bp).getBlock())) l.add(bp);
                 }
-        if (!l.contains(pos)) l.add(pos);
         VexelBodyEntity.criarEstrutura(lv, pos, l);
         pl.displayClientMessage(new TextComponent("§d[Vexel Skies] §aÁrea ativada (" + l.size() + " blocos)!"), true);
         return true;
@@ -72,7 +71,7 @@ public class VexelSkiesMod {
     public static final RegistryObject<Block> SHIP_ASSEMBLER = BLOCKS.register("ship_assembler",
         () -> new ShipAssemblerBlock(BlockBehaviour.Properties.of(Material.METAL).strength(2.0f)));
     public static final RegistryObject<Item> SHIP_ASSEMBLER_ITEM = ITEMS.register("ship_assembler",
-        () -> new BlockItem(SHIP_ASSEMBLER.get(), new Item.Properties().tab(TAB)));
+        () -> new BlockItem(SHIP_ASSEMBLER.get(), new Item.Properties().tab(TAB)) { @Override public InteractionResult useOn(UseOnContext c) { if (c.getPlayer() != null && VexelSkiesMod.cliqueArea(c.getPlayer(), c.getLevel(), c.getClickedPos())) return InteractionResult.sidedSuccess(c.getLevel().isClientSide); return super.useOn(c); } });
 
     public static final RegistryObject<Block> SHIP_DISASSEMBLER = BLOCKS.register("ship_disassembler",
         () -> new ShipDisassemblerBlock(BlockBehaviour.Properties.of(Material.METAL).strength(2.0f)));
@@ -131,7 +130,6 @@ public class VexelSkiesMod {
         public ShipDisassemblerBlock(Properties p) { super(p); }
         @Override
         public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-            if (!level.isClientSide && VexelSkiesMod.montarArea(player, level, pos)) return InteractionResult.CONSUME;
             if (!level.isClientSide) {
                 List<VexelBodyEntity> perto = level.getEntitiesOfClass(VexelBodyEntity.class, new AABB(pos).inflate(6.0));
                 int desmontados = 0;
