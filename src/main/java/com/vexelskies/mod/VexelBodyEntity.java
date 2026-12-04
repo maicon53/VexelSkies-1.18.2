@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.network.NetworkHooks;
 import java.util.*;
 
@@ -59,14 +60,20 @@ public class VexelBodyEntity extends Entity {
     public int getTipoCorpo() { return this.entityData.get(TIPO_CORPO); }
     public int getQuantidadeBlocos() { return blocosLocais.size(); }
     public List<BlocoLocal> getBlocosLocais() { return blocosLocais; }
-    private void atualizarCaixa() {
-        double minX = 0, minY = 0, minZ = 0, maxX = 0, maxY = 0, maxZ = 0;
+    public VoxelShape getFormaVoxels() {
+        VoxelShape forma = Shapes.empty();
         for (BlocoLocal b : blocosLocais) {
-            minX = Math.min(minX, b.dx); minY = Math.min(minY, b.dy); minZ = Math.min(minZ, b.dz);
-            maxX = Math.max(maxX, b.dx); maxY = Math.max(maxY, b.dy); maxZ = Math.max(maxZ, b.dz);
+            VoxelShape cubo = Shapes.box(b.dx, b.dy, b.dz, b.dx + 1.0, b.dy + 1.0, b.dz + 1.0);
+            forma = Shapes.or(forma, cubo);
         }
-        setBoundingBox(new AABB(getX() + minX - 0.5, getY() + minY - 0.5, getZ() + minZ - 0.5, getX() + maxX + 0.5, getY() + maxY + 0.5, getZ() + maxZ + 0.5));
+        return forma.isEmpty() ? Shapes.block() : forma;
     }
+
+    private void atualizarCaixa() {
+        AABB bounds = getFormaVoxels().bounds();
+        setBoundingBox(bounds.move(getX() - 0.5, getY() - 0.5, getZ() - 0.5));
+    }
+
     private void iniciarMotor(double basePisoY) {
         this.pisoAtualY = basePisoY; this.motorLocal = new DroidPhysX();
         this.corpoFisico = new DroidPhysX.CorpoRigido("CorpoMC", getX(), getY() - basePisoY, getZ(), 1.0, 1.0, 1.0, 0.16, 0.72, false);
