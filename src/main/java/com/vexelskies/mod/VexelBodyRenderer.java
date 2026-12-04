@@ -3,12 +3,10 @@ package com.vexelskies.mod;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Vector3f;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.entity.*;
+import net.minecraft.client.renderer.texture.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.api.distmarker.Dist;
@@ -24,6 +22,7 @@ public class VexelBodyRenderer extends EntityRenderer<VexelBodyEntity> {
         pose.pushPose();
         pose.mulPose(Vector3f.ZP.rotationDegrees(ent.getRotZ()));
         BlockRenderDispatcher disp = Minecraft.getInstance().getBlockRenderer();
+        boolean mirando = Minecraft.getInstance().crosshairPickEntity == ent;
         if (ent.getBlocosLocais().isEmpty()) {
             pose.translate(-0.5, -0.5, -0.5);
             disp.renderSingleBlock(Blocks.OAK_PLANKS.defaultBlockState(), pose, buffer, light, OverlayTexture.NO_OVERLAY);
@@ -32,6 +31,9 @@ public class VexelBodyRenderer extends EntityRenderer<VexelBodyEntity> {
                 pose.pushPose();
                 pose.translate(b.dx - 0.5, b.dy - 0.5, b.dz - 0.5);
                 disp.renderSingleBlock(b.state, pose, buffer, light, OverlayTexture.NO_OVERLAY);
+                if (mirando) {
+                    LevelRenderer.renderLineBox(pose, buffer.getBuffer(RenderType.lines()), -0.002, -0.002, -0.002, 1.002, 1.002, 1.002, 0.0f, 0.0f, 0.0f, 0.65f);
+                }
                 pose.popPose();
             }
         }
