@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[40,)"
+license="MIT"
+
+[[mods]]
+modId="vexelskies"
+version="1.2.0"
+displayName="Vexel Skies"
+logoFile="logo.png"
+authors="maicon53"
+description='''
+Motor de fisica rigida DroidPhysX para construcoes e barcos no Minecraft 1.18.2.
+'''
+
+[[dependencies.vexelskies]]
+    modId="forge"
+    mandatory=true
+    versionRange="[40,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.vexelskies]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.18.2,1.19)"
+    ordering="NONE"
+    side="BOTH"

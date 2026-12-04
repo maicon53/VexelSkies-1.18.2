@@ -1,6 +1,6 @@
 {
-  "pack": {
-    "description": "Vexel Skies resources",
-    "pack_format": 8
-  }
+    "pack": {
+        "description": "Vexel Skies Resources",
+        "pack_format": 9
+    }
 }
