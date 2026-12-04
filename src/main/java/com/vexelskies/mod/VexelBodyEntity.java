@@ -97,7 +97,7 @@ public class VexelBodyEntity extends Entity {
     @Override public boolean isPushable() { return true; }
     @Override public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (stack.getItem() == VexelSkiesMod.DISASSEMBLER_STICK.get() || stack.getItem() == VexelSkiesMod.SHIP_DISASSEMBLER.get().asItem()) {
+        if (String.valueOf(stack.getItem().getRegistryName()).contains("disassembl")) {
             if (!level.isClientSide) desmontarParaMundo();
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
