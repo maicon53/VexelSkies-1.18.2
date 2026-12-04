@@ -85,7 +85,7 @@ public class VexelBodyEntity extends Entity {
         this.pisoAtualY = basePisoY; this.motorLocal = new DroidPhysX();
         this.corpoFisico = new DroidPhysX.CorpoRigido("CorpoMC", getX(), getY() - basePisoY, getZ(), 1.0, 1.0, 1.0, 0.16, 0.25, false);
         for (BlocoLocal b : blocosLocais) corpoFisico.addBloco(b.dx, b.dy, b.dz, 1.8, 10);
-        motorLocal.addCorpo(corpoFisico); if (corpoFisico != null) corpoFisico.addBloco(nx, ny, nz, 1.8, 10); lerDoShipyard(); atualizarCaixa();
+        motorLocal.addCorpo(corpoFisico); lerDoShipyard(); atualizarCaixa();
     }
     @Override public void tick() {
         super.tick();
@@ -118,8 +118,9 @@ public class VexelBodyEntity extends Entity {
                 for (int k = 0; k != offsetsYard.size(); k++) { BlockPos off = offsetsYard.get(k); if (off.getX() == nx && off.getY() == ny && off.getZ() == nz) { nx += dir.getStepX(); ny += dir.getStepY(); nz += dir.getStepZ(); k = -1; } }
                 BlockPos novoOff = new BlockPos(nx, ny, nz);
                 offsetsYard.add(novoOff);
+                if (corpoFisico != null) corpoFisico.addBloco(nx, ny, nz, 1.8, 10);
                 if (!yardOrigin.equals(BlockPos.ZERO)) level.setBlock(yardOrigin.offset(novoOff), blockItem.getBlock().defaultBlockState(), 3);
-                if (corpoFisico != null) corpoFisico.addBloco(nx, ny, nz, 1.8, 10); lerDoShipyard(); atualizarCaixa();
+                lerDoShipyard(); atualizarCaixa();
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
