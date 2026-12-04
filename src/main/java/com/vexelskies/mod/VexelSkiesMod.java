@@ -81,7 +81,7 @@ public class VexelSkiesMod {
             fila.add(inicio); vis.add(inicio);
             while (!fila.isEmpty() && res.size() < max) {
                 BlockPos atual = fila.poll(); BlockState st = level.getBlockState(atual);
-                if (!st.isAir() && st.getDestroySpeed(level, atual) >= 0) {
+                if (!st.isAir() && st.getBlock() != Blocks.GRASS_BLOCK && st.getBlock() != Blocks.DIRT && st.getBlock() != Blocks.STONE && !VexelBodyEntity.ehBlocoProibido(st.getBlock()) && st.getDestroySpeed(level, atual) >= 0) {
                     res.add(atual);
                     for (BlockPos viz : new BlockPos[]{atual.above(), atual.below(), atual.north(), atual.south(), atual.east(), atual.west()}) {
                         if (!vis.contains(viz) && !level.getBlockState(viz).isAir()) { vis.add(viz); fila.add(viz); }

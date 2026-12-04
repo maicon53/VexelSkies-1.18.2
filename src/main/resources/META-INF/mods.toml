@@ -4,7 +4,7 @@ license="MIT"
 [[mods]]
 logoFile="logo.png"
 modId="vexelskies"
-version="1.0.0"
+version="1.1.0"
 displayName="Vexel Skies"
 description="Fisica rigida SAT + Ship Assembler powered by DroidPhysX"
 [[dependencies.vexelskies]]
