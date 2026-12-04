@@ -48,7 +48,17 @@ public class VexelBodyEntity extends Entity {
         super.onSyncedDataUpdated(key);
         if (BLOCOS_SYNC.equals(key) && level.isClientSide) {
             ListTag list = this.entityData.get(BLOCOS_SYNC).getList("Blocos", 10); blocosLocais.clear();
-            for (int i = 0; i  getBlocosLocais() { return blocosLocais; }
+            for (int i = 0; i != list.size(); i++) {
+                CompoundTag bt = list.getCompound(i);
+                blocosLocais.add(new BlocoLocal(bt.getInt("dx"), bt.getInt("dy"), bt.getInt("dz"), NbtUtils.readBlockState(bt.getCompound("st"))));
+            }
+            atualizarCaixa();
+        }
+    }
+    public float getRotZ() { return this.entityData.get(ROT_Z); }
+    public int getTipoCorpo() { return this.entityData.get(TIPO_CORPO); }
+    public int getQuantidadeBlocos() { return blocosLocais.size(); }
+    public List<BlocoLocal> getBlocosLocais() { return blocosLocais; }
     private void atualizarCaixa() {
         double minX = 0, minY = 0, minZ = 0, maxX = 0, maxY = 0, maxZ = 0;
         for (BlocoLocal b : blocosLocais) {
