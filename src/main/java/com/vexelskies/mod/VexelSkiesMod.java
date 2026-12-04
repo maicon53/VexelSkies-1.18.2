@@ -1,7 +1,7 @@
+package com.vexelskies.mod;
 import java.util.*;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.world.item.context.UseOnContext;
-package com.vexelskies.mod;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.TextComponent;
