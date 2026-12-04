@@ -90,8 +90,51 @@ public class VexelBodyEntity extends Entity {
     @Override public void tick() {
         super.tick();
         if (!level.isClientSide && motorLocal != null && corpoFisico != null) {
-            double minY = 0;
-            for (BlocoLocal b : blocosLocais) if (b.dy != 0 && b.dy - minY  lista) {
+            double minY = 0; for (BlocoLocal b : blocosLocais) if (b.dy < minY) minY = b.dy;
+            BlockPos abaixo = new BlockPos(getX(), getY() + minY - 0.55, getZ());
+            if (!level.getBlockState(abaixo).isAir()) {
+                pisoAtualY = abaixo.getY() + 1.0 - minY;
+                if (corpoFisico.pos.y <= 0.52 && corpoFisico.vel.y < 0) { corpoFisico.pos.y = 0.5; corpoFisico.vel.y = 0; }
+            } else { pisoAtualY -= 0.25; corpoFisico.pos.y += 0.25; }
+            motorLocal.atualizar(0.05);
+            setPos(corpoFisico.pos.x, pisoAtualY + corpoFisico.pos.y, corpoFisico.pos.z);
+            this.entityData.set(ROT_Z, (float) corpoFisico.ori.grausZ());
+        }
+        atualizarCaixa();
+    }
+    @Override public boolean isPickable() { return true; }
+    @Override public boolean canBeCollidedWith() { return true; }
+    @Override public boolean isPushable() { return true; }
+    @Override public InteractionResult interact(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (String.valueOf(stack.getItem().getRegistryName()).contains("disassembl")) {
+            if (!level.isClientSide) desmontarParaMundo();
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (stack.getItem() instanceof BlockItem blockItem) {
+            if (!level.isClientSide) {
+                Direction dir = Direction.orderedByNearest(player)[0].getOpposite();
+                int nx = dir.getStepX(), ny = dir.getStepY(), nz = dir.getStepZ();
+                for (int k = 0; k != offsetsYard.size(); k++) { BlockPos off = offsetsYard.get(k); if (off.getX() == nx && off.getY() == ny && off.getZ() == nz) { nx += dir.getStepX(); ny += dir.getStepY(); nz += dir.getStepZ(); k = -1; } }
+                BlockPos novoOff = new BlockPos(nx, ny, nz);
+                offsetsYard.add(novoOff);
+                if (!yardOrigin.equals(BlockPos.ZERO)) level.setBlock(yardOrigin.offset(novoOff), blockItem.getBlock().defaultBlockState(), 3);
+                lerDoShipyard(); atualizarCaixa();
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return InteractionResult.PASS;
+    }
+    @Override public boolean hurt(DamageSource source, float amount) {
+        if (!level.isClientSide) { desmontarParaMundo(); } return true;
+    }
+    public void desmontarParaMundo() {
+        if (level.isClientSide) return;
+        if (level instanceof ServerLevel sl && !yardOrigin.equals(BlockPos.ZERO)) VexelShipyard.devolverParaMundo(sl, yardOrigin, offsetsYard, blockPosition());
+        this.discard();
+    }
+    public static boolean ehBlocoProibido(Block b) { return b == Blocks.BEDROCK || b == Blocks.WATER || b == Blocks.LAVA; }
+    public static void criarEstrutura(Level level, BlockPos origem, List<BlockPos> lista) {
         VexelBodyEntity ent = new VexelBodyEntity(VexelSkiesMod.VEXEL_BODY.get(), level); ent.setPos(origem.getX() + 0.5, origem.getY() + 0.5, origem.getZ() + 0.5);
         if (level instanceof ServerLevel sl) {
             ent.yardOrigin = VexelShipyard.alocarLote(sl);
