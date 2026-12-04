@@ -76,10 +76,16 @@ public class VexelBodyEntity extends Entity {
     @Override public void tick() {
         super.tick();
         if (!level.isClientSide && motorLocal != null && corpoFisico != null) {
-            BlockPos abaixo = new BlockPos(getX(), getY() - 0.55, getZ());
+            double minY = 0;
+            for (BlocoLocal b : blocosLocais) if (b.dy < minY) minY = b.dy;
+            BlockPos abaixo = new BlockPos(getX(), getY() + minY - 0.55, getZ());
             if (!level.getBlockState(abaixo).isAir()) {
-                double novoPiso = abaixo.getY() + 1.0; corpoFisico.pos.y += (pisoAtualY - novoPiso); pisoAtualY = novoPiso;
-            } else { pisoAtualY -= 2.0; corpoFisico.pos.y += 2.0; }
+                pisoAtualY = abaixo.getY() + 1.0 - minY;
+                if (corpoFisico.pos.y <= 0.52 && corpoFisico.vel.y < 0) { corpoFisico.pos.y = 0.5; corpoFisico.vel.y = 0; }
+            } else {
+                pisoAtualY -= 0.25;
+                corpoFisico.pos.y += 0.25;
+            }
             motorLocal.atualizar(0.05);
             setPos(corpoFisico.pos.x, pisoAtualY + corpoFisico.pos.y, corpoFisico.pos.z);
             this.entityData.set(ROT_Z, (float) corpoFisico.ori.grausZ());
@@ -91,6 +97,10 @@ public class VexelBodyEntity extends Entity {
     @Override public boolean isPushable() { return true; }
     @Override public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (stack.getItem() == VexelSkiesMod.DISASSEMBLER_STICK.get() || stack.getItem() == VexelSkiesMod.SHIP_DISASSEMBLER.get().asItem()) {
+            if (!level.isClientSide) desmontarParaMundo();
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (stack.getItem() instanceof BlockItem blockItem) {
             if (!level.isClientSide) {
                 Direction dir = Direction.orderedByNearest(player)[0].getOpposite();
