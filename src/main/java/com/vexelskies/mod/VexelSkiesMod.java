@@ -1,3 +1,6 @@
+import java.util.*;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.world.item.context.UseOnContext;
 package com.vexelskies.mod;
 
 import net.minecraft.core.BlockPos;
@@ -26,6 +29,36 @@ import java.util.*;
 
 @Mod("vexelskies")
 public class VexelSkiesMod {
+    public static final Map<UUID, BlockPos> P1 = new HashMap<>(), P2 = new HashMap<>();
+    public static boolean cliqueArea(Player pl, Level lv, BlockPos pos) {
+        UUID id = pl.getUUID();
+        if (pl.isShiftKeyDown()) {
+            if (!lv.isClientSide) { P1.put(id, pos.immutable()); P2.remove(id); pl.displayClientMessage(new TextComponent("§d[Vexel Skies] §fPonta 1 marcada: §a" + pos.toShortString()), true); }
+            return true;
+        }
+        if (P1.containsKey(id) && !P2.containsKey(id)) {
+            if (!lv.isClientSide) { P2.put(id, pos.immutable()); pl.displayClientMessage(new TextComponent("§d[Vexel Skies] §fPonta 2 marcada! Agora bote o Ship Assembler e clique nele!"), true); }
+            return true;
+        }
+        return false;
+    }
+    public static boolean montarArea(Player pl, Level lv, BlockPos pos) {
+        UUID id = pl.getUUID();
+        if (!P1.containsKey(id) || !P2.containsKey(id)) return false;
+        BlockPos a = P1.remove(id), b = P2.remove(id);
+        List<BlockPos> l = new ArrayList<>();
+        for (int x = Math.min(a.getX(), b.getX()); x <= Math.max(a.getX(), b.getX()); x++)
+            for (int y = Math.min(a.getY(), b.getY()); y <= Math.max(a.getY(), b.getY()); y++)
+                for (int z = Math.min(a.getZ(), b.getZ()); z <= Math.max(a.getZ(), b.getZ()); z++) {
+                    BlockPos bp = new BlockPos(x, y, z);
+                    if (!lv.getBlockState(bp).isAir() && !VexelBodyEntity.ehBlocoProibido(lv.getBlockState(bp).getBlock())) l.add(bp);
+                }
+        if (!l.contains(pos)) l.add(pos);
+        VexelBodyEntity.criarEstrutura(lv, pos, l);
+        pl.displayClientMessage(new TextComponent("§d[Vexel Skies] §aÁrea ativada (" + l.size() + " blocos)!"), true);
+        return true;
+    }
+
     public static final String MODID = "vexelskies";
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MODID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
@@ -65,6 +98,7 @@ public class VexelSkiesMod {
         public ShipAssemblerBlock(Properties p) { super(p); }
         @Override
         public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+            if (!level.isClientSide && VexelSkiesMod.montarArea(player, level, pos)) return InteractionResult.CONSUME;
             if (!level.isClientSide) {
                 List<BlockPos> encontrados = coletarConectados(level, pos, 64);
                 if (encontrados.size() >= 2) {
@@ -96,6 +130,7 @@ public class VexelSkiesMod {
         public ShipDisassemblerBlock(Properties p) { super(p); }
         @Override
         public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+            if (!level.isClientSide && VexelSkiesMod.montarArea(player, level, pos)) return InteractionResult.CONSUME;
             if (!level.isClientSide) {
                 List<VexelBodyEntity> perto = level.getEntitiesOfClass(VexelBodyEntity.class, new AABB(pos).inflate(6.0));
                 int desmontados = 0;
