@@ -34,7 +34,7 @@ public class DroidPhysX {
             blocos.add(new BlocoVoxel(bx, by, bz, m, r));
             double tot = 0, sx = 0, sy = 0, ip = 0;
             for (BlocoVoxel b : blocos) { tot += b.massa; sx += (b.bx + 0.5) * b.massa; sy += (b.by + 0.5) * b.massa; }
-            massa = Math.max(0.05, tot); cmX = sx / massa; cmY = sy / massa;
+            massa = Math.max(0.05, tot); cmX = 0.5; cmY = 0.5;
             for (BlocoVoxel b : blocos) { double dx = (b.bx + 0.5) - cmX, dy = (b.by + 0.5) - cmY; ip += b.massa * (dx*dx + dy*dy + 1.0/6.0); }
             invMassa = estatico ? 0 : 1.0 / massa; invInercia = estatico ? 0 : 1.0 / Math.max(0.05, ip);
         }
@@ -99,7 +99,7 @@ public class DroidPhysX {
                     c.pos.y -= minY;
                     double rx = (sx / cnt) - c.pos.x, vcy = c.vel.y + c.velAng.z * rx;
                     if (vcy < 0) {
-                        double jn = -(1.0 + c.elast) * vcy / (c.invMassa + rx * rx * c.invInercia);
+                        double eEf = Math.abs(vcy) < 0.85 ? 0.0 : c.elast; double jn = -(1.0 + eEf) * vcy / (c.invMassa + rx * rx * c.invInercia);
                         c.vel.y += jn * c.invMassa; c.velAng.z += rx * jn * c.invInercia;
                         double jt = Math.max(-c.atrito * jn, Math.min(c.atrito * jn, -c.vel.x / (c.invMassa + 0.25 * c.invInercia)));
                         c.vel.x += jt * c.invMassa; c.velAng.z += 0.5 * jt * c.invInercia;
