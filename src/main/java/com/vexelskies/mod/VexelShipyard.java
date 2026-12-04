@@ -11,10 +11,10 @@ import java.util.*;
 public class VexelShipyard {
     public static final int BASE_X = 25000000;
     public static final int ESPACAMENTO = 256;
-    private static int proximoId = 1;
+    private static final Random RNG = new Random();
 
     public static BlockPos alocarLote(ServerLevel level) {
-        int id = proximoId++;
+        int id = 1 + RNG.nextInt(15000);
         BlockPos origemYard = new BlockPos(BASE_X + (id * ESPACAMENTO), 100, 0);
         ChunkPos cp = new ChunkPos(origemYard);
         ForgeChunkManager.forceChunk(level, "vexelskies", origemYard, cp.x, cp.z, true, true);
@@ -47,5 +47,7 @@ public class VexelShipyard {
                 level.setBlock(posYard, Blocks.AIR.defaultBlockState(), 3);
             }
         }
+        ChunkPos cp = new ChunkPos(origemYard);
+        ForgeChunkManager.forceChunk(level, "vexelskies", origemYard, cp.x, cp.z, false, true);
     }
 }
