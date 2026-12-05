@@ -99,8 +99,8 @@ public class DroidPhysX {
                     c.pos.y -= minY;
                     double rx = (sx / cnt) - c.pos.x, vcy = c.vel.y + c.velAng.z * rx;
                     if (vcy < 0) {
-                        double eEf = Math.abs(vcy) < 0.85 ? 0.0 : c.elast; double jn = -(1.0 + eEf) * vcy / (c.invMassa + rx * rx * c.invInercia);
-                        c.vel.y += jn * c.invMassa; c.velAng.z += rx * jn * c.invInercia;
+                        double eEf = 0.0; double jn = -(1.0 + eEf) * vcy / (c.invMassa + rx * rx * c.invInercia);
+                        c.vel.y = 0; c.velAng.z += rx * jn * c.invInercia;
                         double jt = Math.max(-c.atrito * jn, Math.min(c.atrito * jn, -c.vel.x / (c.invMassa + 0.25 * c.invInercia)));
                         c.vel.x += jt * c.invMassa; c.velAng.z += 0.5 * jt * c.invInercia;
                     }
